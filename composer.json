@@ -29,7 +29,7 @@
         "league/commonmark": "^2.4",
         "monolog/monolog": "^2.8",
         "php-di/php-di": "^7.1",
-        "slim/psr7": "^1.5",
+        "slim/psr7": "^1.8",
         "slim/slim": "^4.10",
         "slim/twig-view": "^3.3",
         "symfony/mailer": "^7.2",
