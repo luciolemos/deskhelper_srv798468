@@ -16,8 +16,8 @@ test.describe('deskhelper phase smoke', () => {
         await userPage.locator('select[name="rank"]').selectOption('Capitão');
         await userPage.locator('select[name="sector"]').selectOption('NPOR');
         await userPage.getByLabel('Telefone').fill('84999999999');
-        await userPage.getByLabel('Senha', { exact: true }).fill(userPassword);
-        await userPage.getByLabel('Confirmar senha').fill(userPassword);
+        await userPage.locator('input[name="password"]').fill(userPassword);
+        await userPage.locator('input[name="password_confirm"]').fill(userPassword);
         await userPage.getByRole('button', { name: 'Cadastrar' }).click();
         await userPage.waitForURL(/\/deskhelper\/register\/pending$/);
 
