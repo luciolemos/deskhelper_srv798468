@@ -10,7 +10,8 @@ $app = \Slim\Factory\AppFactory::create();
 $request = (new \Slim\Psr7\Factory\ServerRequestFactory())->createServerRequest('GET', '/')
     ->withHeader('Accept', $argv[1] ?? 'application/json');
 $errorHandler = new \App\Application\Handlers\HttpErrorHandler(
-    $app->getCallableResolver(), $app->getResponseFactory()
+    $app->getCallableResolver(),
+    $app->getResponseFactory()
 );
 register_shutdown_function(new \App\Application\Handlers\ShutdownHandler($request, $errorHandler, false));
 
