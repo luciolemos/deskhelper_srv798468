@@ -16,6 +16,12 @@
     .dh-legacy-requests-filter-grid {
       grid-template-columns: minmax(0, 1.9fr) minmax(170px, 0.8fr);
     }
+    @media (max-width: 820px) {
+      .dh-legacy-cards-filter-grid,
+      .dh-legacy-requests-filter-grid {
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
   </style>
 {% endblock %}
 

@@ -70,15 +70,10 @@
           { label: 'Deskhelper', url: app_url('app') },
           { label: 'Admin' }
         ] %}
-      {% elseif deskhelper_nav.active == 'guide' %}
+      {% elseif deskhelper_nav.active == 'documentation' %}
         {% set resolvedShellBreadcrumbs = [
           { label: 'Deskhelper', url: app_url('app') },
-          { label: 'Guia do usuário' }
-        ] %}
-      {% elseif deskhelper_nav.active == 'faq' %}
-        {% set resolvedShellBreadcrumbs = [
-          { label: 'Deskhelper', url: app_url('app') },
-          { label: 'FAQ' }
+          { label: 'Documentação', url: app_url('documentacao') }
         ] %}
       {% else %}
         {% set resolvedShellBreadcrumbs = [

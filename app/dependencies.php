@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use App\Application\Settings\SettingsInterface;
+use App\Application\Documentation\DocumentationCatalog;
 use App\Application\Notification\ContactMailer;
 use App\Application\Security\PasswordResetMailer;
 use App\Application\Security\PasswordResetService;
@@ -39,10 +40,14 @@ return function (ContainerBuilder $containerBuilder) {
         ContactMailer::class => function (ContainerInterface $c) {
             return new ContactMailer($c->get(LoggerInterface::class));
         },
+        DocumentationCatalog::class => static fn () => new DocumentationCatalog(require __DIR__ . '/content/documentation.php'),
         Twig::class => function (ContainerInterface $c) {
             $twig = Twig::create(__DIR__ . '/../templates', [
                 'cache' => false,
             ]);
+            $twig->getEnvironment()->addFunction(new TwigFunction('documentation_menu', static function () use ($c): array {
+                return $c->get(DocumentationCatalog::class)->menu((array) ($_SESSION['deskhelper_user_roles'] ?? []));
+            }));
 
             $deskhelperRoles = array_map(
                 static fn (mixed $value): string => strtolower(trim((string) $value)),
@@ -75,12 +80,13 @@ return function (ContainerBuilder $containerBuilder) {
                 $navActive = 'admin_pending';
             } elseif (preg_match('#/admin/users$#', $currentPath) === 1) {
                 $navActive = 'admin_users';
-            } elseif (preg_match('#/admin/categories$#', $currentPath) === 1) {
+            } elseif (preg_match('#/admin/categories(?:/new)?$#', $currentPath) === 1) {
                 $navActive = 'admin_categories';
-            } elseif (preg_match('#/guide$#', $currentPath) === 1) {
-                $navActive = 'guide';
-            } elseif (preg_match('#/help$#', $currentPath) === 1) {
-                $navActive = 'faq';
+                if (str_ends_with($currentPath, '/new')) {
+                    $navAdminView = 'list';
+                }
+            } elseif (preg_match('#/(?:documentacao(?:/[^/]+)?|guide|help)$#', $currentPath) === 1) {
+                $navActive = 'documentation';
             } elseif (preg_match('#/contato$#', $currentPath) === 1) {
                 $navActive = 'contact';
             } elseif (preg_match('#/tickets/new$#', $currentPath) === 1) {
@@ -88,7 +94,8 @@ return function (ContainerBuilder $containerBuilder) {
             } elseif (preg_match('#/tickets(?:/\\d+)?$#', $currentPath) === 1) {
                 $navActive = 'tickets';
             } elseif (preg_match('#/app$#', $currentPath) === 1) {
-                $navActive = 'app';
+                $navActive = $deskhelperSessionUser['is_admin'] && strtolower($navPanel) === 'category_summary'
+                    ? 'tickets_categories' : 'app';
             }
 
             $twig->getEnvironment()->addFilter(new TwigFilter('label_case', static function (?string $value): string {
@@ -188,6 +195,10 @@ return function (ContainerBuilder $containerBuilder) {
             ]);
             $adminNotifications = [
                 'total' => 0,
+                'tickets' => 0,
+                'pending_users' => 0,
+                'severity' => 'neutral',
+                'overlapping' => false,
                 'items' => [],
             ];
             if ($deskhelperSessionUser['is_admin']) {
@@ -197,37 +208,52 @@ return function (ContainerBuilder $containerBuilder) {
                 $ticketRepo = $c->get(DeskhelperTicketRepository::class);
 
                 $pendingUsers = $userRepo->countPending();
-                $openTickets = $ticketRepo->countByStatus('open');
-                $unassignedTickets = $ticketRepo->countUnassigned();
-                $highPriorityTickets = $ticketRepo->countHighPriorityActive();
+                $ticketAlerts = $ticketRepo->getAdminNotificationSummary();
 
                 $adminNotifications['items'] = [
                     [
+                        'title' => 'Tickets de prioridade alta',
+                        'count' => $ticketAlerts['high'],
+                        'severity' => 'critical',
+                        'icon' => 'bi-exclamation-triangle',
+                        'meta' => 'Tickets ativos que exigem atenção imediata.',
+                        'url' => ($assetBasePath !== '' ? $assetBasePath : '') . '/tickets?view=list&status=active&priority=high',
+                    ],
+                    [
+                        'title' => 'Tickets sem responsável',
+                        'count' => $ticketAlerts['unassigned'],
+                        'severity' => 'warning',
+                        'icon' => 'bi-person-exclamation',
+                        'meta' => 'Tickets ativos aguardando atribuição.',
+                        'url' => ($assetBasePath !== '' ? $assetBasePath : '') . '/tickets?view=list&status=active&assigned=unassigned',
+                    ],
+                    [
                         'title' => 'Usuários pendentes',
                         'count' => $pendingUsers,
-                        'meta' => $pendingUsers > 0 ? 'Cadastros aguardando aprovação administrativa.' : 'Sem cadastros pendentes.',
+                        'severity' => 'info',
+                        'icon' => 'bi-person-plus',
+                        'meta' => 'Cadastros aguardando aprovação administrativa.',
                         'url' => ($assetBasePath !== '' ? $assetBasePath : '') . '/admin/users/pending?view=list',
                     ],
                     [
                         'title' => 'Tickets em aberto',
-                        'count' => $openTickets,
-                        'meta' => $openTickets > 0 ? 'Ocorrências abertas aguardando início de tratamento.' : 'Nenhum ticket em aberto.',
+                        'count' => $ticketAlerts['open'],
+                        'severity' => 'neutral',
+                        'icon' => 'bi-inbox',
+                        'meta' => 'Ocorrências aguardando início de tratamento.',
                         'url' => ($assetBasePath !== '' ? $assetBasePath : '') . '/tickets?view=list&status=open',
                     ],
-                    [
-                        'title' => 'Tickets sem atribuição',
-                        'count' => $unassignedTickets,
-                        'meta' => $unassignedTickets > 0 ? 'Ocorrências abertas ainda sem responsável.' : 'Nenhum ticket sem responsável.',
-                        'url' => ($assetBasePath !== '' ? $assetBasePath : '') . '/tickets?view=list&assigned=unassigned',
-                    ],
-                    [
-                        'title' => 'Tickets de prioridade alta',
-                        'count' => $highPriorityTickets,
-                        'meta' => $highPriorityTickets > 0 ? 'Ocorrências ativas que exigem atenção imediata.' : 'Nenhuma ocorrência crítica no momento.',
-                        'url' => ($assetBasePath !== '' ? $assetBasePath : '') . '/tickets?view=list&priority=high',
-                    ],
                 ];
-                $adminNotifications['total'] = $pendingUsers + $openTickets + $unassignedTickets + $highPriorityTickets;
+                $adminNotifications['items'] = array_values(array_filter(
+                    $adminNotifications['items'],
+                    static fn (array $item): bool => $item['count'] > 0
+                ));
+                $adminNotifications['tickets'] = $ticketAlerts['total'];
+                $adminNotifications['pending_users'] = $pendingUsers;
+                $adminNotifications['total'] = $pendingUsers + $ticketAlerts['total'];
+                $adminNotifications['severity'] = $ticketAlerts['high'] > 0
+                    ? 'critical' : ($adminNotifications['total'] > 0 ? 'warning' : 'neutral');
+                $adminNotifications['overlapping'] = $ticketAlerts['high'] + $ticketAlerts['unassigned'] + $ticketAlerts['open'] > $ticketAlerts['total'];
             }
             $twig->getEnvironment()->addGlobal('deskhelper_admin_notifications', $adminNotifications);
             $twig->getEnvironment()->addFunction(new TwigFunction('app_url', static function (string $path = '') use ($assetBasePath): string {

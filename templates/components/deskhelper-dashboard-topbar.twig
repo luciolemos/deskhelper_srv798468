@@ -37,31 +37,46 @@
       <div class="db-navbar-right">
         {% if deskhelper_session_user.is_admin %}
           {% set adminNotificationCount = deskhelper_admin_notifications.total|default(0) %}
-          <details class="db-notification-menu">
+          <details class="db-notification-menu" data-severity="{{ deskhelper_admin_notifications.severity|default('neutral') }}">
             <summary
               class="db-notification-toggle"
-              aria-label="Abrir notificações administrativas"
-              title="{{ adminNotificationCount > 0 ? adminNotificationCount ~ ' alerta(s) administrativo(s)' : 'Sem alertas administrativos' }}"
+              aria-label="Abrir notificações administrativas: {{ adminNotificationCount > 0 ? adminNotificationCount ~ ' pendência(s)' : 'nenhuma pendência' }}"
+              title="{{ adminNotificationCount > 0 ? adminNotificationCount ~ ' pendência(s) administrativa(s)' : 'Nenhuma pendência no momento' }}"
             >
               <i class="bi bi-bell" aria-hidden="true"></i>
-              <span class="db-notification-badge{{ adminNotificationCount == 0 ? ' is-zero' : '' }}">{{ adminNotificationCount }}</span>
+              {% if adminNotificationCount > 0 %}
+                <span class="db-notification-badge" aria-hidden="true">{{ adminNotificationCount > 99 ? '99+' : adminNotificationCount }}</span>
+              {% endif %}
             </summary>
-            <div class="db-notification-panel" role="menu" aria-label="Alertas administrativos">
+            <div class="db-notification-panel" role="region" aria-label="Pendências administrativas">
               <div class="db-notification-header">
-                <strong>Alertas</strong>
+                <strong>Pendências</strong>
                 <span>{{ adminNotificationCount }} no total</span>
               </div>
+              {% if adminNotificationCount > 0 %}
+                <p class="db-notification-summary">{{ deskhelper_admin_notifications.tickets }} {{ deskhelper_admin_notifications.tickets == 1 ? 'ticket' : 'tickets' }} · {{ deskhelper_admin_notifications.pending_users }} {{ deskhelper_admin_notifications.pending_users == 1 ? 'cadastro pendente' : 'cadastros pendentes' }}</p>
+              {% endif %}
               <div class="db-notification-list">
                 {% for item in deskhelper_admin_notifications.items|default([]) %}
-                  <a class="db-notification-item" href="{{ item.url }}" hx-boost="false" role="menuitem">
-                    <span class="db-notification-item-title">{{ item.title }}{% if item.count is defined %} · {{ item.count }}{% endif %}</span>
-                    <span class="db-notification-item-meta">{{ item.meta }}</span>
+                  <a class="db-notification-item" data-severity="{{ item.severity }}" href="{{ item.url }}" hx-boost="false">
+                    <i class="bi {{ item.icon }} db-notification-item-icon" aria-hidden="true"></i>
+                    <span class="db-notification-item-copy">
+                      <span class="db-notification-item-title">{{ item.title }}</span>
+                      <span class="db-notification-item-meta">{{ item.meta }}</span>
+                    </span>
+                    <span class="db-notification-item-count">{{ item.count }}</span>
                   </a>
                 {% else %}
-                  <p class="db-notification-empty">Nenhuma notificação administrativa no momento.</p>
+                  <p class="db-notification-empty"><i class="bi bi-bell" aria-hidden="true"></i>Nenhuma pendência no momento.</p>
                 {% endfor %}
               </div>
-              <a class="db-notification-footer" href="{{ app_url('admin/users/pending?view=list') }}" hx-boost="false">Abrir fila administrativa</a>
+              {% if deskhelper_admin_notifications.overlapping|default(false) %}
+                <p class="db-notification-note">Um ticket pode aparecer em mais de um alerta; no total, conta uma única vez.</p>
+              {% endif %}
+              <div class="db-notification-actions">
+                <a class="db-notification-footer" href="{{ app_url('tickets?view=list&status=active') }}" hx-boost="false">Ver tickets</a>
+                <a class="db-notification-footer" href="{{ app_url('admin/users/pending?view=list') }}" hx-boost="false">Aprovar usuários</a>
+              </div>
             </div>
           </details>
         {% endif %}

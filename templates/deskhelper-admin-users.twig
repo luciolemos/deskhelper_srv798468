@@ -190,6 +190,7 @@
       </a>
     </div>
   {% else %}
+    {% include 'components/deskhelper-overview-toolbar.twig' %}
     <form class="db-contact-form db-admin-filters dh-search-panel" method="get" action="{{ app_url('admin/users') }}">
       <input type="hidden" name="view" value="list">
       <div class="dh-search-panel__grid dh-admin-users-filter-grid">
@@ -235,7 +236,6 @@
 
     <div class="dh-list-controls">
       <div class="dh-list-controls__group db-contact-actions">
-        {% include 'components/deskhelper-overview-link.twig' %}
         <a class="db-card-link db-card-link-secondary" href="{{ app_url('admin/users?view=indicators') }}">Ver indicadores</a>
         <form method="get" action="{{ app_url('admin/users') }}" style="display:inline;">
           <input type="hidden" name="view" value="list">

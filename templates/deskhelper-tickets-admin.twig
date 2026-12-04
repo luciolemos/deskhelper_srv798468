@@ -5,11 +5,11 @@
 {% block head %}
   <style>
     .dh-tickets-filter-grid {
-      grid-template-columns: minmax(0, 1.7fr) minmax(140px, 0.65fr) minmax(140px, 0.65fr) minmax(170px, 0.85fr) minmax(150px, 0.75fr);
+      grid-template-columns: minmax(0, 1.7fr) repeat(4, minmax(0, 1fr));
     }
+    .dh-tickets-filter-grid .dh-search-panel__search { grid-column: 1 / -1; }
     @media (max-width: 980px) {
-      .dh-tickets-filter-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-      .dh-tickets-filter-grid .dh-search-panel__search { grid-column: 1 / -1; }
+      .dh-tickets-filter-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
     }
     @media (max-width: 640px) {
       .dh-tickets-filter-grid { grid-template-columns: minmax(0, 1fr); }
@@ -22,6 +22,7 @@
 
 {% block deskhelper_main %}
   {% set statusLabels = {
+    'active': 'Ativos — abertos e em andamento',
     'open': 'Aberto',
     'in_progress': 'Em andamento',
     'resolved': 'Resolvido',
@@ -82,8 +83,10 @@
       <div class="dh-result-summary">{{ tickets|length }} ticket(s) exibido(s)</div>
     </div>
   {% else %}
+    {% include 'components/deskhelper-overview-toolbar.twig' %}
     <form id="tickets-filters" class="db-contact-form db-admin-filters dh-search-panel" method="get" action="{{ app_url('tickets') }}">
       <input type="hidden" name="view" value="list">
+      <input type="hidden" name="scope" value="{{ filters.scope|default('') }}">
       <div class="dh-search-panel__grid dh-tickets-filter-grid">
         <label class="dh-search-panel__search">
           <span class="dh-search-panel__label">Busca</span>
@@ -96,7 +99,7 @@
           <span class="dh-search-panel__label">Status</span>
           <select name="status">
             <option value="">Todos</option>
-            {% for status in ['open', 'in_progress', 'resolved', 'closed', 'cancelled'] %}
+            {% for status in ['active', 'open', 'in_progress', 'resolved', 'closed', 'cancelled'] %}
               <option value="{{ status }}" {{ filters.status|default('') == status ? 'selected' : '' }}>{{ statusLabels[status]|default(status) }}</option>
             {% endfor %}
           </select>
@@ -108,6 +111,14 @@
             {% for priority in ['low', 'medium', 'high'] %}
               <option value="{{ priority }}" {{ filters.priority|default('') == priority ? 'selected' : '' }}>{{ priorityLabels[priority]|default(priority) }}</option>
             {% endfor %}
+          </select>
+        </label>
+        <label class="dh-search-panel__field">
+          <span class="dh-search-panel__label">Atribuição</span>
+          <select name="assigned">
+            <option value="">Todos</option>
+            <option value="unassigned" {{ filters.assigned|default('') == 'unassigned' ? 'selected' : '' }}>Sem responsável</option>
+            <option value="mine" {{ filters.assigned|default('') == 'mine' ? 'selected' : '' }}>Atribuídos a mim</option>
           </select>
         </label>
         <label class="dh-search-panel__field">
@@ -137,10 +148,11 @@
 
     <div class="dh-list-controls">
       <div class="dh-list-controls__group db-contact-actions">
-        {% include 'components/deskhelper-overview-link.twig' %}
         <a class="db-card-link db-card-link-secondary" href="{{ app_url('tickets?view=indicators') }}">Ver indicadores</a>
         <form method="get" action="{{ app_url('tickets') }}" style="display:inline;">
           <input type="hidden" name="view" value="list">
+          <input type="hidden" name="scope" value="{{ filters.scope|default('') }}">
+          <input type="hidden" name="assigned" value="{{ filters.assigned|default('') }}">
           <input type="hidden" name="q" value="{{ filters.q|default('') }}">
           <input type="hidden" name="status" value="{{ filters.status|default('') }}">
           <input type="hidden" name="priority" value="{{ filters.priority|default('') }}">

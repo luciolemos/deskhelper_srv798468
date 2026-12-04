@@ -843,7 +843,11 @@
 
   document.addEventListener('keydown', (event) => {
     if (event.key === 'Escape') {
+      const activeTopbarMenu = getTopbarMenus().find(menu => menu.open && menu.contains(document.activeElement));
       closeTopbarMenus();
+      if (activeTopbarMenu) {
+        activeTopbarMenu.querySelector('summary')?.focus();
+      }
       if (isOpen()) {
         closeSidebar();
       }

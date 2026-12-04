@@ -4,8 +4,17 @@
 
 {% block head %}
   <style>
+    .dh-categories-filter-grid {
+      grid-template-columns: minmax(0, 1.8fr) minmax(160px, 0.8fr);
+    }
+    @media (max-width: 820px) {
+      .dh-categories-filter-grid {
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
     .dh-categories-table {
       table-layout: fixed;
+      min-width: 800px;
     }
     .dh-categories-table th:nth-child(1),
     .dh-categories-table td:nth-child(1) {
@@ -81,7 +90,7 @@
 {% endblock %}
 
 {% block deskhelper_shell_title %}Categorias{% endblock %}
-{% block deskhelper_shell_subtitle %}Mantenha as categorias fixas disponíveis para abertura de tickets.{% endblock %}
+{% block deskhelper_shell_subtitle %}Cadastre e gerencie as categorias disponíveis para abertura de tickets.{% endblock %}
 
 {% block deskhelper_main %}
   {% set perPageOptions = ['5', '10', '15', '20', '25', '50', '100', 'all'] %}
@@ -93,6 +102,9 @@
   {% endmacro %}
 
   {% if categoriesView == 'indicators' %}
+    <div class="db-admin-form-actions-inline">
+      <a class="db-card-link" href="{{ app_url('admin/categories/new') }}" hx-boost="false"><i class="bi bi-plus-lg" aria-hidden="true"></i> Nova categoria</a>
+    </div>
     <div class="dh-kpi-grid">
       <a class="dh-kpi-link" href="{{ app_url('admin/categories?view=list') }}">
         {% include 'components/deskhelper-kpi-card.twig' with { label: 'Categorias totais', value: categoriesSummary.total|default(0), subtitle: 'Estrutura disponível para classificação de tickets' } %}
@@ -105,9 +117,13 @@
       </a>
     </div>
   {% else %}
+    {% include 'components/deskhelper-overview-toolbar.twig' %}
+    <div class="db-admin-form-actions-inline">
+      <a class="db-card-link" href="{{ app_url('admin/categories/new') }}" hx-boost="false"><i class="bi bi-plus-lg" aria-hidden="true"></i> Nova categoria</a>
+    </div>
     <form class="db-contact-form db-admin-filters dh-search-panel" method="get" action="{{ app_url('admin/categories') }}">
       <input type="hidden" name="view" value="list">
-      <div class="dh-search-panel__grid" style="grid-template-columns:minmax(0, 1.8fr) minmax(160px, 0.8fr);">
+      <div class="dh-search-panel__grid dh-categories-filter-grid">
         <label class="dh-search-panel__search">
           <span class="dh-search-panel__label">Busca</span>
           <div class="dh-search-panel__input-wrap">
@@ -132,7 +148,6 @@
 
     <div class="dh-list-controls">
       <div class="dh-list-controls__group db-contact-actions">
-        {% include 'components/deskhelper-overview-link.twig' %}
         <a class="db-card-link db-card-link-secondary" href="{{ app_url('admin/categories?view=indicators') }}">Ver indicadores</a>
         <form method="get" action="{{ app_url('admin/categories') }}" style="display:inline;">
           <input type="hidden" name="view" value="list">

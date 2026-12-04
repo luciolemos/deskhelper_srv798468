@@ -9,6 +9,9 @@
       gap: 24px;
       margin-top: 28px;
     }
+    .dh-doc-layout--faq {
+      margin-top: 0;
+    }
     .dh-doc-article {
       display: grid;
       gap: 18px;
@@ -30,31 +33,6 @@
       display: grid;
       gap: 8px;
     }
-    .dh-doc-faq {
-      display: grid;
-      gap: 14px;
-    }
-    .dh-doc-faq details {
-      border: 1px solid rgba(0,0,0,.08);
-      border-radius: 16px;
-      background: rgba(255,255,255,.92);
-      overflow: hidden;
-    }
-    .dh-doc-faq summary {
-      cursor: pointer;
-      list-style: none;
-      padding: 16px 18px;
-      font-weight: 700;
-      color: var(--text);
-    }
-    .dh-doc-faq summary::-webkit-details-marker {
-      display: none;
-    }
-    .dh-doc-faq-content {
-      padding: 0 18px 18px;
-      color: rgba(27, 38, 24, 0.82);
-      line-height: 1.7;
-    }
   </style>
 {% endblock %}
 
@@ -62,7 +40,7 @@
 {% block deskhelper_shell_subtitle %}{{ pageSubtitle }}{% endblock %}
 
 {% block deskhelper_main %}
-  <section class="dh-doc-layout">
+  <section class="dh-doc-layout{{ pageType == 'faq' ? ' dh-doc-layout--faq' : '' }}">
     {% if pageType == 'guide' %}
       <article class="db-card">
         <div class="db-card-body dh-doc-article">
@@ -113,36 +91,39 @@
         </div>
       </article>
     {% else %}
-      <article class="db-card">
-        <div class="db-card-body">
-          <div class="dh-doc-faq">
-            <details open>
+      <article class="db-card db-card--standard db-readme-card" aria-label="Perguntas frequentes do Deskhelper">
+        <div class="db-readme-content">
+          <div class="db-faq-list">
+            <p class="db-kicker">Acesso e conta</p>
+            <details class="db-faq-item" open>
               <summary>Quem pode abrir ticket no Deskhelper?</summary>
-              <div class="dh-doc-faq-content">Qualquer usuário com cadastro aprovado pode abrir e acompanhar os próprios tickets.</div>
+              <p>Qualquer usuário com cadastro aprovado pode abrir e acompanhar os próprios tickets.</p>
             </details>
-            <details>
+            <details class="db-faq-item">
               <summary>Qual a diferença entre usuário, operador e administrador?</summary>
-              <div class="dh-doc-faq-content">Usuário abre e acompanha tickets próprios. Operador comenta e atualiza os tickets atribuídos a ele, além dos tickets que ele próprio abriu. Administrador acompanha o ambiente, atribui tickets, gerencia usuários, categorias e backlog.</div>
+              <p>Usuário abre e acompanha tickets próprios. Operador comenta e atualiza os tickets atribuídos a ele, além dos tickets que ele próprio abriu. Administrador acompanha o ambiente, atribui tickets, gerencia usuários, categorias e backlog.</p>
             </details>
-            <details>
-              <summary>Como acompanho uma ocorrência já aberta?</summary>
-              <div class="dh-doc-faq-content">Acesse <strong>Tickets</strong>, filtre se necessário e clique em <strong>Visualizar</strong>. Na tela do ticket você vê resumo, andamento e comentários.</div>
-            </details>
-            <details>
-              <summary>Quando devo usar comentários?</summary>
-              <div class="dh-doc-faq-content">Use comentários para acrescentar evidências, responder ao atendimento ou informar mudança no comportamento do problema. Evite abrir um novo ticket para o mesmo assunto.</div>
-            </details>
-            <details>
-              <summary>O que significa ticket em aberto, em andamento, resolvido ou fechado?</summary>
-              <div class="dh-doc-faq-content"><strong>Aberto</strong> indica ocorrência recém-registrada. <strong>Em andamento</strong> indica atendimento ativo. <strong>Resolvido</strong> indica tratamento concluído. <strong>Fechado</strong> indica encerramento administrativo do ticket.</div>
-            </details>
-            <details>
-              <summary>Quem atribui os tickets aos operadores?</summary>
-              <div class="dh-doc-faq-content">A atribuição e a reatribuição cabem ao administrador. O operador não redistribui tickets para outros operadores.</div>
-            </details>
-            <details>
+            <details class="db-faq-item">
               <summary>Posso alterar meus dados?</summary>
-              <div class="dh-doc-faq-content">Sim. Em <strong>Minha conta</strong> você pode atualizar telefone, senha e foto do perfil.</div>
+              <p>Sim. Em <strong>Minha conta</strong> você pode atualizar telefone, senha e foto do perfil.</p>
+            </details>
+
+            <p class="db-kicker">Tickets e atendimento</p>
+            <details class="db-faq-item" open>
+              <summary>Como acompanho uma ocorrência já aberta?</summary>
+              <p>Acesse <strong>Tickets</strong>, filtre se necessário e clique em <strong>Visualizar</strong>. Na tela do ticket você vê resumo, andamento e comentários.</p>
+            </details>
+            <details class="db-faq-item">
+              <summary>Quando devo usar comentários?</summary>
+              <p>Use comentários para acrescentar evidências, responder ao atendimento ou informar mudança no comportamento do problema. Evite abrir um novo ticket para o mesmo assunto.</p>
+            </details>
+            <details class="db-faq-item">
+              <summary>O que significa ticket em aberto, em andamento, resolvido ou fechado?</summary>
+              <p><strong>Aberto</strong> indica ocorrência recém-registrada. <strong>Em andamento</strong> indica atendimento ativo. <strong>Resolvido</strong> indica tratamento concluído. <strong>Fechado</strong> indica encerramento administrativo do ticket.</p>
+            </details>
+            <details class="db-faq-item">
+              <summary>Quem atribui os tickets aos operadores?</summary>
+              <p>A atribuição e a reatribuição cabem ao administrador. O operador não redistribui tickets para outros operadores.</p>
             </details>
           </div>
         </div>

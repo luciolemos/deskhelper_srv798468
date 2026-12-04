@@ -4,6 +4,14 @@
 
 {% block head %}
   <style>
+    .dh-recent-filter-grid {
+      grid-template-columns: minmax(0, 1.7fr) minmax(150px, 0.7fr) minmax(150px, 0.7fr);
+    }
+    @media (max-width: 820px) {
+      .dh-recent-filter-grid {
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
   </style>
 {% endblock %}
 
@@ -80,9 +88,10 @@
     {% endfor %}
   </div>
   {% elseif dashboardPanel == 'recent' %}
+  {% include 'components/deskhelper-overview-toolbar.twig' %}
   <form class="db-contact-form db-admin-filters dh-search-panel" method="get" action="{{ app_url('app') }}">
     <input type="hidden" name="panel" value="recent">
-    <div class="dh-search-panel__grid" style="grid-template-columns:minmax(0, 1.7fr) minmax(150px, 0.7fr) minmax(150px, 0.7fr);">
+    <div class="dh-search-panel__grid dh-recent-filter-grid">
       <label class="dh-search-panel__search">
         <span class="dh-search-panel__label">Busca</span>
         <div class="dh-search-panel__input-wrap">
@@ -117,7 +126,6 @@
 
   <div class="dh-list-controls">
     <div class="dh-list-controls__group db-contact-actions">
-      {% include 'components/deskhelper-overview-link.twig' %}
       <form method="get" action="{{ app_url('app') }}" style="display:inline;">
         <input type="hidden" name="panel" value="recent">
         <input type="hidden" name="q" value="{{ summary.recentFilters.q|default('') }}">

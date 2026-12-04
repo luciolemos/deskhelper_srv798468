@@ -14,6 +14,12 @@ O cadastro começa pendente e exige aprovação. A cada requisição autenticada
 
 O login aceita até quatro falhas dentro de uma janela de cinco minutos; a quinta bloqueia novas tentativas para aquele e-mail por dez minutos. Há também limite de 30 falhas por IP na mesma janela, para cobrir tentativas contra várias contas. O bloqueio retorna HTTP 429 e informa o tempo restante; novas tentativas durante o bloqueio não prolongam sua duração. Trocar de sessão, navegador ou IP não remove o bloqueio por e-mail. Um login válido zera as falhas da conta, mantendo a contagem do IP.
 
+## Notificações administrativas
+
+O sininho destaca tickets ativos de prioridade alta em vermelho, tickets ativos sem responsável em âmbar, cadastros pendentes em azul e tickets abertos em tom neutro. Cada alerta abre a lista correspondente; `status=active` agrupa abertos e em andamento. O total conta cada ticket uma vez e soma os cadastros pendentes. Sem pendências, não há contador.
+
+As contagens são atualizadas ao carregar as páginas, sem controle de leitura ou envio de e-mail. Consulte as [regras completas em Perfis e chamados](docs/admin/perfis-e-chamados.md#notificações-administrativas).
+
 ## Redefinição de senha
 
 O link **Esqueci minha senha** permite que uma conta ativa solicite uma redefinição por e-mail. O token é aleatório, armazenado apenas como hash, expira em 30 minutos e pode ser utilizado uma única vez. Um novo pedido invalida o link anterior. Após a redefinição, o bloqueio de login daquela conta é removido.
@@ -37,7 +43,17 @@ Os caminhos abaixo são relativos à publicação. Com `APP_BASE_PATH=/deskhelpe
 | `/tickets`, `/tickets/new`, `/tickets/{id}` | Listagem, abertura e acompanhamento |
 | `/admin/users`, `/admin/users/pending` | Gestão e aprovação de usuários |
 | `/admin/categories` | Gestão de categorias |
-| `/guide`, `/help` | Guia e perguntas frequentes |
+| `/documentacao`, `/documentacao/{topic}` | Guias e documentação conforme o perfil da conta |
+| `/admin/documentacao`, `/admin/documentacao/{topic}` | Endereços antigos da documentação administrativa; encaminham para as páginas atuais e continuam exigindo Admin |
+| `/guide`, `/help` | Encaminham para o guia e as perguntas frequentes do perfil |
+
+## Documentação por perfil
+
+O grupo **DOCUMENTAÇÃO** aparece para Usuário, Operador e Admin. Reúne o guia e as perguntas frequentes do perfil, além de orientações comuns de abertura, status, prioridades e conta. O operador encontra também fila, atribuições, atendimento e a explicação de indicadores como **Abertos no meu escopo**. Os arquivos ficam em `docs/comum/`, `docs/usuario/`, `docs/operador/` e `docs/admin/`.
+
+O perfil efetivo segue **Admin → Operador → Usuário**, inclusive para contas com múltiplos perfis. O Admin recebe seu guia e pode consultar os demais manuais em **Guias para suporte**. Instalação, banco, `.env`, SMTP e manutenção continuam restritos ao Admin.
+
+O catálogo em `app/content/documentation.php` define os arquivos, títulos, grupos e perfis autorizados. `DocumentationCatalog` aplica a mesma seleção no menu e no acesso direto; mudanças de perfil no banco valem na próxima requisição. As páginas possuem sumário, atendem publicação na raiz ou em subdiretório e usam exemplos independentes das configurações privadas da instalação.
 
 ## Desenvolvimento
 
