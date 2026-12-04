@@ -128,7 +128,8 @@ class DeskhelperAccountManagementTest extends TestCase
         foreach ([1, $otherId] as $id) {
             $process = proc_open(
                 [PHP_BINARY, dirname(__DIR__, 2) . '/fixtures/demote-admin.php', $_ENV['APP_DB_PATH'], (string) $id],
-                [0 => ['pipe', 'r'], 1 => ['pipe', 'w'], 2 => ['pipe', 'w']], $pipes
+                [0 => ['pipe', 'r'], 1 => ['pipe', 'w'], 2 => ['pipe', 'w']],
+                $pipes
             );
             $this->assertIsResource($process);
             $processes[] = [$process, $pipes];
