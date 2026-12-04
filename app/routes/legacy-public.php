@@ -234,16 +234,16 @@ HTML;
             ], $navbarAuthContext()));
     });
 
-$app->get('/contato', function (Request $request, Response $response) use ($app, $navbarAuthContext, $buildGroupedSections, $ensureCsrfToken) {
-    /** @var DashboardRepository $repo */
-    $repo = $app->getContainer()->get(DashboardRepository::class);
-    $twig = $app->getContainer()->get(Twig::class);
+    $app->get('/contato', function (Request $request, Response $response) use ($app, $navbarAuthContext, $buildGroupedSections, $ensureCsrfToken) {
+        /** @var DashboardRepository $repo */
+        $repo = $app->getContainer()->get(DashboardRepository::class);
+        $twig = $app->getContainer()->get(Twig::class);
 
-    $meta = $repo->getMeta();
-    $sections = $repo->getSections();
-    $lastUpdated = date('d/m/Y H:i');
+        $meta = $repo->getMeta();
+        $sections = $repo->getSections();
+        $lastUpdated = date('d/m/Y H:i');
 
-    return $twig->render($response, 'dashboard-contact.twig', array_merge([
+        return $twig->render($response, 'dashboard-contact.twig', array_merge([
         'sections' => $sections,
         'groupedSections' => $buildGroupedSections($sections, $repo->getAllGroups()),
         'activeSection' => 'contato',
@@ -260,20 +260,20 @@ $app->get('/contato', function (Request $request, Response $response) use ($app,
         ],
         'formSuccess' => false,
         'csrfToken' => $ensureCsrfToken(),
-    ], $navbarAuthContext()));
-})->add(new DeskhelperRoleMiddleware(['admin']))->add(new DeskhelperAuthMiddleware());
+        ], $navbarAuthContext()));
+    })->add(new DeskhelperRoleMiddleware(['admin']))->add(new DeskhelperAuthMiddleware());
 
-$app->get('/solicitar-card', function (Request $request, Response $response) use ($app, $navbarAuthContext, $buildGroupedSections, $ensureCsrfToken, $requesterRanks) {
-    /** @var DashboardRepository $repo */
-    $repo = $app->getContainer()->get(DashboardRepository::class);
-    $twig = $app->getContainer()->get(Twig::class);
+    $app->get('/solicitar-card', function (Request $request, Response $response) use ($app, $navbarAuthContext, $buildGroupedSections, $ensureCsrfToken, $requesterRanks) {
+        /** @var DashboardRepository $repo */
+        $repo = $app->getContainer()->get(DashboardRepository::class);
+        $twig = $app->getContainer()->get(Twig::class);
 
-    $meta = $repo->getMeta();
-    $sections = $repo->getSections();
-    $groups = $repo->getAllGroups();
-    $lastUpdated = date('d/m/Y H:i');
+        $meta = $repo->getMeta();
+        $sections = $repo->getSections();
+        $groups = $repo->getAllGroups();
+        $lastUpdated = date('d/m/Y H:i');
 
-    return $twig->render($response, 'dashboard-card-request.twig', array_merge([
+        return $twig->render($response, 'dashboard-card-request.twig', array_merge([
         'sections' => $sections,
         'groupedSections' => $buildGroupedSections($sections, $groups),
         'groups' => $groups,
@@ -296,24 +296,24 @@ $app->get('/solicitar-card', function (Request $request, Response $response) use
             'justification' => '',
             'website' => '',
         ],
-    ], $navbarAuthContext()));
-});
+        ], $navbarAuthContext()));
+    });
 
-$app->post('/solicitar-card', function (Request $request, Response $response) use ($app, $navbarAuthContext, $buildGroupedSections, $ensureCsrfToken, $isValidCsrf, $requesterRanks, $requesterRanksMap) {
-    /** @var DashboardRepository $repo */
-    $repo = $app->getContainer()->get(DashboardRepository::class);
-    $twig = $app->getContainer()->get(Twig::class);
+    $app->post('/solicitar-card', function (Request $request, Response $response) use ($app, $navbarAuthContext, $buildGroupedSections, $ensureCsrfToken, $isValidCsrf, $requesterRanks, $requesterRanksMap) {
+        /** @var DashboardRepository $repo */
+        $repo = $app->getContainer()->get(DashboardRepository::class);
+        $twig = $app->getContainer()->get(Twig::class);
 
-    $meta = $repo->getMeta();
-    $sections = $repo->getSections();
-    $groups = $repo->getAllGroups();
-    $groupsBySlug = $repo->getGroupsBySlug();
-    $lastUpdated = date('d/m/Y H:i');
+        $meta = $repo->getMeta();
+        $sections = $repo->getSections();
+        $groups = $repo->getAllGroups();
+        $groupsBySlug = $repo->getGroupsBySlug();
+        $lastUpdated = date('d/m/Y H:i');
 
-    $parsedBody = $request->getParsedBody();
-    $payload = is_array($parsedBody) ? $parsedBody : [];
+        $parsedBody = $request->getParsedBody();
+        $payload = is_array($parsedBody) ? $parsedBody : [];
 
-    $formData = [
+        $formData = [
         'requester_name' => trim((string) ($payload['requester_name'] ?? '')),
         'requester_rank' => trim((string) ($payload['requester_rank'] ?? '')),
         'requester_contact' => trim((string) ($payload['requester_contact'] ?? '')),
@@ -323,10 +323,10 @@ $app->post('/solicitar-card', function (Request $request, Response $response) us
         'subgroup_slug' => strtolower(trim((string) ($payload['subgroup_slug'] ?? ''))),
         'justification' => trim((string) ($payload['justification'] ?? '')),
         'website' => trim((string) ($payload['website'] ?? '')),
-    ];
+        ];
 
-    if ($formData['website'] !== '') {
-        return $twig->render($response, 'dashboard-card-request.twig', array_merge([
+        if ($formData['website'] !== '') {
+            return $twig->render($response, 'dashboard-card-request.twig', array_merge([
             'sections' => $sections,
             'groupedSections' => $buildGroupedSections($sections, $groups),
             'groups' => $groups,
@@ -349,61 +349,61 @@ $app->post('/solicitar-card', function (Request $request, Response $response) us
                 'justification' => '',
                 'website' => '',
             ],
-        ], $navbarAuthContext()));
-    }
-
-    $formErrors = [];
-
-    if (!$isValidCsrf($request)) {
-        $formErrors['csrf'] = 'Sessão expirada. Atualize a página e tente novamente.';
-    }
-
-    if ($formData['requester_rank'] === '' || !isset($requesterRanksMap[$formData['requester_rank']])) {
-        $formErrors['requester_rank'] = 'Selecione seu posto/graduação.';
-    }
-
-    if ($formData['requester_name'] === '') {
-        $formErrors['requester_name'] = 'Informe seu nome.';
-    }
-
-    if ($formData['requester_contact'] === '') {
-        $formErrors['requester_contact'] = 'Informe seu e-mail.';
-    } elseif (filter_var($formData['requester_contact'], FILTER_VALIDATE_EMAIL) === false) {
-        $formErrors['requester_contact'] = 'Informe um e-mail válido.';
-    }
-
-    if ($formData['title'] === '') {
-        $formErrors['title'] = 'Informe o título do card.';
-    }
-
-    if ($formData['href'] === '') {
-        $formErrors['href'] = 'Informe a URL completa (https://).';
-    } elseif (preg_match('/^https:\/\//i', $formData['href']) !== 1) {
-        $formErrors['href'] = 'A URL deve começar com https://';
-    }
-
-    if ($formData['group_slug'] === '' || !isset($groupsBySlug[$formData['group_slug']])) {
-        $formErrors['group_slug'] = 'Selecione um grupo válido.';
-    }
-
-    if ($formData['subgroup_slug'] === '' || !isset($sections[$formData['subgroup_slug']])) {
-        $formErrors['subgroup_slug'] = 'Selecione um subgrupo válido.';
-    }
-
-    if ($formData['subgroup_slug'] !== '' && isset($sections[$formData['subgroup_slug']])) {
-        $sectionGroupSlug = strtolower((string) ($sections[$formData['subgroup_slug']]['group_slug'] ?? ''));
-        if ($formData['group_slug'] !== '' && $sectionGroupSlug !== $formData['group_slug']) {
-            $formErrors['subgroup_slug'] = 'O subgrupo selecionado não pertence ao grupo informado.';
+            ], $navbarAuthContext()));
         }
-    }
 
-    if ($formData['justification'] === '') {
-        $formErrors['justification'] = 'Explique brevemente por que o card deve ser criado.';
-    }
+        $formErrors = [];
 
-    $formSuccess = false;
-    if ($formErrors === []) {
-        $repo->createCardRequest([
+        if (!$isValidCsrf($request)) {
+            $formErrors['csrf'] = 'Sessão expirada. Atualize a página e tente novamente.';
+        }
+
+        if ($formData['requester_rank'] === '' || !isset($requesterRanksMap[$formData['requester_rank']])) {
+            $formErrors['requester_rank'] = 'Selecione seu posto/graduação.';
+        }
+
+        if ($formData['requester_name'] === '') {
+            $formErrors['requester_name'] = 'Informe seu nome.';
+        }
+
+        if ($formData['requester_contact'] === '') {
+            $formErrors['requester_contact'] = 'Informe seu e-mail.';
+        } elseif (filter_var($formData['requester_contact'], FILTER_VALIDATE_EMAIL) === false) {
+            $formErrors['requester_contact'] = 'Informe um e-mail válido.';
+        }
+
+        if ($formData['title'] === '') {
+            $formErrors['title'] = 'Informe o título do card.';
+        }
+
+        if ($formData['href'] === '') {
+            $formErrors['href'] = 'Informe a URL completa (https://).';
+        } elseif (preg_match('/^https:\/\//i', $formData['href']) !== 1) {
+            $formErrors['href'] = 'A URL deve começar com https://';
+        }
+
+        if ($formData['group_slug'] === '' || !isset($groupsBySlug[$formData['group_slug']])) {
+            $formErrors['group_slug'] = 'Selecione um grupo válido.';
+        }
+
+        if ($formData['subgroup_slug'] === '' || !isset($sections[$formData['subgroup_slug']])) {
+            $formErrors['subgroup_slug'] = 'Selecione um subgrupo válido.';
+        }
+
+        if ($formData['subgroup_slug'] !== '' && isset($sections[$formData['subgroup_slug']])) {
+            $sectionGroupSlug = strtolower((string) ($sections[$formData['subgroup_slug']]['group_slug'] ?? ''));
+            if ($formData['group_slug'] !== '' && $sectionGroupSlug !== $formData['group_slug']) {
+                $formErrors['subgroup_slug'] = 'O subgrupo selecionado não pertence ao grupo informado.';
+            }
+        }
+
+        if ($formData['justification'] === '') {
+            $formErrors['justification'] = 'Explique brevemente por que o card deve ser criado.';
+        }
+
+        $formSuccess = false;
+        if ($formErrors === []) {
+            $repo->createCardRequest([
             'requester_rank' => $formData['requester_rank'],
             'requester_name' => $formData['requester_name'],
             'requester_contact' => $formData['requester_contact'],
@@ -414,23 +414,23 @@ $app->post('/solicitar-card', function (Request $request, Response $response) us
             'justification' => $formData['justification'],
             'status' => 'pending',
             'created_at' => date('c'),
-        ]);
+            ]);
 
-        $formSuccess = true;
-        $formData = [
-            'requester_rank' => '',
-            'requester_name' => '',
-            'requester_contact' => '',
-            'title' => '',
-            'href' => '',
-            'group_slug' => '',
-            'subgroup_slug' => '',
-            'justification' => '',
-            'website' => '',
-        ];
-    }
+            $formSuccess = true;
+            $formData = [
+                'requester_rank' => '',
+                'requester_name' => '',
+                'requester_contact' => '',
+                'title' => '',
+                'href' => '',
+                'group_slug' => '',
+                'subgroup_slug' => '',
+                'justification' => '',
+                'website' => '',
+            ];
+        }
 
-    return $twig->render($response, 'dashboard-card-request.twig', array_merge([
+        return $twig->render($response, 'dashboard-card-request.twig', array_merge([
         'sections' => $sections,
         'groupedSections' => $buildGroupedSections($sections, $groups),
         'groups' => $groups,
@@ -443,37 +443,37 @@ $app->post('/solicitar-card', function (Request $request, Response $response) us
         'formErrors' => $formErrors,
         'formSuccess' => $formSuccess,
         'formData' => $formData,
-    ], $navbarAuthContext()));
-});
+        ], $navbarAuthContext()));
+    });
 
-$app->post('/contato', function (Request $request, Response $response) use ($app, $navbarAuthContext, $buildGroupedSections, $ensureCsrfToken, $isValidCsrf) {
-    /** @var DashboardRepository $repo */
-    $repo = $app->getContainer()->get(DashboardRepository::class);
-    $twig = $app->getContainer()->get(Twig::class);
-    /** @var ContactMailer $contactMailer */
-    $contactMailer = $app->getContainer()->get(ContactMailer::class);
+    $app->post('/contato', function (Request $request, Response $response) use ($app, $navbarAuthContext, $buildGroupedSections, $ensureCsrfToken, $isValidCsrf) {
+        /** @var DashboardRepository $repo */
+        $repo = $app->getContainer()->get(DashboardRepository::class);
+        $twig = $app->getContainer()->get(Twig::class);
+        /** @var ContactMailer $contactMailer */
+        $contactMailer = $app->getContainer()->get(ContactMailer::class);
 
-    $meta = $repo->getMeta();
-    $sections = $repo->getSections();
-    $lastUpdated = date('d/m/Y H:i');
+        $meta = $repo->getMeta();
+        $sections = $repo->getSections();
+        $lastUpdated = date('d/m/Y H:i');
 
-    $parsedBody = $request->getParsedBody();
-    $payload = is_array($parsedBody) ? $parsedBody : [];
+        $parsedBody = $request->getParsedBody();
+        $payload = is_array($parsedBody) ? $parsedBody : [];
 
-    $name = trim((string) ($payload['name'] ?? ''));
-    $email = trim((string) ($payload['email'] ?? ''));
-    $subject = trim((string) ($payload['subject'] ?? ''));
-    $message = trim((string) ($payload['message'] ?? ''));
-    $website = trim((string) ($payload['website'] ?? ''));
+        $name = trim((string) ($payload['name'] ?? ''));
+        $email = trim((string) ($payload['email'] ?? ''));
+        $subject = trim((string) ($payload['subject'] ?? ''));
+        $message = trim((string) ($payload['message'] ?? ''));
+        $website = trim((string) ($payload['website'] ?? ''));
 
-    $formErrors = [];
+        $formErrors = [];
 
-    if (!$isValidCsrf($request)) {
-        $formErrors['form'] = 'A sessão do formulário expirou. Recarregue a página e tente novamente.';
-    }
+        if (!$isValidCsrf($request)) {
+            $formErrors['form'] = 'A sessão do formulário expirou. Recarregue a página e tente novamente.';
+        }
 
-    if ($website !== '') {
-        return $twig->render($response, 'dashboard-contact.twig', array_merge([
+        if ($website !== '') {
+            return $twig->render($response, 'dashboard-contact.twig', array_merge([
             'sections' => $sections,
             'groupedSections' => $buildGroupedSections($sections, $repo->getAllGroups()),
             'activeSection' => 'contato',
@@ -490,50 +490,50 @@ $app->post('/contato', function (Request $request, Response $response) use ($app
             ],
             'formSuccess' => true,
             'csrfToken' => $ensureCsrfToken(),
-        ], $navbarAuthContext()));
-    }
-
-    if ($name === '') {
-        $formErrors['name'] = 'Informe seu nome.';
-    } elseif (mb_strlen($name) > 120) {
-        $formErrors['name'] = 'O nome deve ter no máximo 120 caracteres.';
-    }
-
-    if ($email === '') {
-        $formErrors['email'] = 'Informe seu e-mail.';
-    } elseif (filter_var($email, FILTER_VALIDATE_EMAIL) === false) {
-        $formErrors['email'] = 'Informe um e-mail válido.';
-    }
-
-    if ($subject === '') {
-        $formErrors['subject'] = 'Informe o assunto.';
-    } elseif (preg_match('/[\r\n]/', $subject) === 1) {
-        $formErrors['subject'] = 'O assunto não pode conter quebras de linha.';
-    } elseif (mb_strlen($subject) > 120) {
-        $formErrors['subject'] = 'O assunto deve ter no máximo 120 caracteres.';
-    }
-
-    if ($message === '') {
-        $formErrors['message'] = 'Informe sua mensagem.';
-    } elseif (mb_strlen($message) > 1500) {
-        $formErrors['message'] = 'A mensagem deve ter no máximo 1500 caracteres.';
-    }
-
-    $formSuccess = false;
-
-    if ($formErrors === []) {
-        if ($contactMailer->send($name, $email, $subject, $message)) {
-            $formSuccess = true;
-            $name = '';
-            $email = '';
-            $subject = '';
-            $message = '';
-        } else {
-            $formErrors['form'] = 'Não foi possível enviar a mensagem agora. Tente novamente mais tarde.';
+            ], $navbarAuthContext()));
         }
-    }
 
-    return $twig->render($response, 'dashboard-contact.twig', array_merge([
+        if ($name === '') {
+            $formErrors['name'] = 'Informe seu nome.';
+        } elseif (mb_strlen($name) > 120) {
+            $formErrors['name'] = 'O nome deve ter no máximo 120 caracteres.';
+        }
+
+        if ($email === '') {
+            $formErrors['email'] = 'Informe seu e-mail.';
+        } elseif (filter_var($email, FILTER_VALIDATE_EMAIL) === false) {
+            $formErrors['email'] = 'Informe um e-mail válido.';
+        }
+
+        if ($subject === '') {
+            $formErrors['subject'] = 'Informe o assunto.';
+        } elseif (preg_match('/[\r\n]/', $subject) === 1) {
+            $formErrors['subject'] = 'O assunto não pode conter quebras de linha.';
+        } elseif (mb_strlen($subject) > 120) {
+            $formErrors['subject'] = 'O assunto deve ter no máximo 120 caracteres.';
+        }
+
+        if ($message === '') {
+            $formErrors['message'] = 'Informe sua mensagem.';
+        } elseif (mb_strlen($message) > 1500) {
+            $formErrors['message'] = 'A mensagem deve ter no máximo 1500 caracteres.';
+        }
+
+        $formSuccess = false;
+
+        if ($formErrors === []) {
+            if ($contactMailer->send($name, $email, $subject, $message)) {
+                $formSuccess = true;
+                $name = '';
+                $email = '';
+                $subject = '';
+                $message = '';
+            } else {
+                $formErrors['form'] = 'Não foi possível enviar a mensagem agora. Tente novamente mais tarde.';
+            }
+        }
+
+        return $twig->render($response, 'dashboard-contact.twig', array_merge([
         'sections' => $sections,
         'groupedSections' => $buildGroupedSections($sections, $repo->getAllGroups()),
         'activeSection' => 'contato',
@@ -550,5 +550,5 @@ $app->post('/contato', function (Request $request, Response $response) use ($app
         ],
         'formSuccess' => $formSuccess,
         'csrfToken' => $ensureCsrfToken(),
-    ], $navbarAuthContext()));
-})->add(new DeskhelperRoleMiddleware(['admin']))->add(new DeskhelperAuthMiddleware());
+        ], $navbarAuthContext()));
+    })->add(new DeskhelperRoleMiddleware(['admin']))->add(new DeskhelperAuthMiddleware());

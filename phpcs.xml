@@ -11,6 +11,9 @@
     <rule ref="PSR12"/>
     <rule ref="Generic.Arrays.DisallowLongArraySyntax"/>
 
+    <!-- só PHP: os testes visuais em JavaScript ficam fora -->
+    <arg name="extensions" value="php"/>
+
     <!-- Paths to check -->
     <file>src</file>
     <file>tests</file>

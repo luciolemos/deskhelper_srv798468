@@ -259,8 +259,10 @@ class DeskhelperUserRepository
             throw new \RuntimeException('Status de usuário inválido.');
         }
 
-        if ($user['status'] === 'active' && in_array('admin', $user['roles'], true)
-            && ($status !== 'active' || !in_array('admin', $roles, true))) {
+        if (
+            $user['status'] === 'active' && in_array('admin', $user['roles'], true)
+            && ($status !== 'active' || !in_array('admin', $roles, true))
+        ) {
             $others = $this->pdo->prepare('SELECT COUNT(*) FROM users u
                 WHERE u.status = "active" AND u.id <> :id AND EXISTS (
                     SELECT 1 FROM user_roles ur INNER JOIN roles r ON r.id = ur.role_id
