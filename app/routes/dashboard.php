@@ -401,7 +401,7 @@ $app->get('/app', function (Request $request, Response $response) use ($app, $en
 
             $backlogSort = strtolower(trim((string) ($query['sort'] ?? 'updated_at')));
             $backlogDirection = strtolower(trim((string) ($query['dir'] ?? 'desc')));
-            $allowedBacklogSorts = ['id', 'title', 'sector', 'status', 'category', 'assigned_to', 'created_at', 'updated_at'];
+            $allowedBacklogSorts = ['id', 'title', 'sector', 'status', 'category', 'assigned_to', 'created_at', 'updated_at', 'resolved_at'];
             if (!in_array($backlogSort, $allowedBacklogSorts, true)) {
                 $backlogSort = 'updated_at';
             }
@@ -419,6 +419,7 @@ $app->get('/app', function (Request $request, Response $response) use ($app, $en
                     'assigned_to' => mb_strtolower((string) ($ticketRow['assigned_to_name'] ?? '')),
                     'created_at' => (string) ($ticketRow['created_at'] ?? ''),
                     'updated_at' => (string) ($ticketRow['updated_at'] ?? ''),
+                    'resolved_at' => (string) ($ticketRow['resolved_at'] ?? ''),
                     default => (string) ($ticketRow['updated_at'] ?? ''),
                 };
             };
@@ -488,6 +489,14 @@ $app->get('/app', function (Request $request, Response $response) use ($app, $en
         $shellBreadcrumbs = [
             ['label' => 'Deskhelper', 'url' => app_url('app')],
             ['label' => 'Dashboard', 'url' => app_url('app')],
+        ];
+    }
+
+    if ($isAdmin && $dashboardPanel === 'category_summary') {
+        $shellBreadcrumbs = [
+            ['label' => 'Deskhelper', 'url' => app_url('app')],
+            ['label' => 'Tickets', 'url' => app_url('tickets?view=indicators')],
+            ['label' => 'Tickets por categoria'],
         ];
     }
 

@@ -1,0 +1,8 @@
+<div class="dh-toolbar-inline">
+  <div class="db-contact-actions">
+    {% include 'components/deskhelper-overview-link.twig' %}
+  </div>
+  {% if overviewSummary|default('') %}
+    <div class="dh-result-summary">{{ overviewSummary }}</div>
+  {% endif %}
+</div>

@@ -173,11 +173,7 @@
       </div>
     {% endif %}
   {% else %}
-    <div class="dh-toolbar-inline">
-      <div class="db-contact-actions">
-        {% include 'components/deskhelper-overview-link.twig' %}
-      </div>
-    </div>
+    {% include 'components/deskhelper-overview-toolbar.twig' %}
     {% if pendingUsers is empty %}
       <p class="db-card-subtitle">Nenhum cadastro pendente no momento.</p>
     {% else %}

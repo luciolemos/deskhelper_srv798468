@@ -35,7 +35,6 @@
           <a href="{{ app_url('app?panel=overview') }}" class="db-menu-item db-menu-subitem{{ deskhelper_nav.active == 'app' and deskhelper_nav.panel in ['', 'overview'] ? ' is-active' : '' }}">Indicadores</a>
           <a href="{{ app_url('app?panel=actions') }}" class="db-menu-item db-menu-subitem{{ deskhelper_nav.active == 'app' and deskhelper_nav.panel == 'actions' ? ' is-active' : '' }}">Ações</a>
           <a href="{{ app_url('app?panel=role_summary') }}" class="db-menu-item db-menu-subitem{{ deskhelper_nav.active == 'app' and deskhelper_nav.panel == 'role_summary' ? ' is-active' : '' }}">Perfis</a>
-          <a href="{{ app_url('app?panel=category_summary') }}" class="db-menu-item db-menu-subitem{{ deskhelper_nav.active == 'app' and deskhelper_nav.panel == 'category_summary' ? ' is-active' : '' }}">Tickets por categoria</a>
           <a href="{{ app_url('app?panel=assignment_summary') }}" class="db-menu-item db-menu-subitem{{ deskhelper_nav.active == 'app' and deskhelper_nav.panel == 'assignment_summary' ? ' is-active' : '' }}">Responsáveis</a>
           <a href="{{ app_url('app?panel=backlog') }}" class="db-menu-item db-menu-subitem{{ deskhelper_nav.active == 'app' and deskhelper_nav.panel == 'backlog' ? ' is-active' : '' }}">Backlog</a>
         {% elseif deskhelper_session_user.is_operator and not deskhelper_session_user.is_admin %}
@@ -49,46 +48,57 @@
       </div>
     </section>
     <span class="db-menu-divider" aria-hidden="true"></span>
-    <section class="db-menu-group-block{{ deskhelper_nav.active == 'tickets' ? ' is-open' : '' }}" data-menu-group data-group-current="{{ deskhelper_nav.active == 'tickets' ? 'true' : 'false' }}">
+    {% set isTicketsMenuOpen = deskhelper_nav.active in ['tickets', 'tickets_new', 'tickets_categories'] %}
+    <section class="db-menu-group-block{{ isTicketsMenuOpen ? ' is-open' : '' }}" data-menu-group data-group-current="{{ isTicketsMenuOpen ? 'true' : 'false' }}">
       <button
         type="button"
-        class="db-menu-group-toggle{{ deskhelper_nav.active == 'tickets' ? ' is-current' : '' }}"
+        class="db-menu-group-toggle{{ isTicketsMenuOpen ? ' is-current' : '' }}"
         data-menu-group-toggle
         data-group-key="deskhelper-tickets-menu"
-        aria-expanded="{{ deskhelper_nav.active == 'tickets' ? 'true' : 'false' }}"
+        aria-expanded="{{ isTicketsMenuOpen ? 'true' : 'false' }}"
       >
         <span class="db-menu-group"><i class="bi bi-inboxes" aria-hidden="true"></i>{{ deskhelper_session_user.is_operator and not deskhelper_session_user.is_admin ? 'Fila' : 'Tickets' }}</span>
         <i class="bi bi-chevron-down" aria-hidden="true"></i>
       </button>
-      <div class="db-menu-group-items" data-menu-group-items {{ deskhelper_nav.active == 'tickets' ? '' : 'hidden' }}>
+      <div class="db-menu-group-items" data-menu-group-items {{ isTicketsMenuOpen ? '' : 'hidden' }}>
         <a href="{{ app_url('tickets?view=indicators') }}" class="db-menu-item db-menu-subitem{{ deskhelper_nav.active == 'tickets' and not deskhelper_nav.ticket_detail and deskhelper_nav.tickets_view in ['', 'indicators'] ? ' is-active' : '' }}">Indicadores</a>
+        {% if deskhelper_session_user.is_admin %}
+          <a href="{{ app_url('app?panel=category_summary') }}" class="db-menu-item db-menu-subitem{{ deskhelper_nav.active == 'tickets_categories' ? ' is-active' : '' }}" aria-current="{{ deskhelper_nav.active == 'tickets_categories' ? 'page' : 'false' }}">Tickets por categoria</a>
+        {% endif %}
         <a href="{{ app_url('tickets?view=list') }}" class="db-menu-item db-menu-subitem{{ deskhelper_nav.active == 'tickets' and not deskhelper_nav.ticket_detail and deskhelper_nav.tickets_view == 'list' and deskhelper_nav.tickets_status != 'open' ? ' is-active' : '' }}">Lista</a>
         {% if not (deskhelper_session_user.is_operator and not deskhelper_session_user.is_admin) %}
           <a href="{{ app_url('tickets?view=list&status=open') }}" class="db-menu-item db-menu-subitem{{ deskhelper_nav.active == 'tickets' and not deskhelper_nav.ticket_detail and deskhelper_nav.tickets_view == 'list' and deskhelper_nav.tickets_status == 'open' ? ' is-active' : '' }}">Fila aberta</a>
         {% endif %}
+        <a href="{{ app_url('tickets/new') }}" class="db-menu-item db-menu-subitem{{ deskhelper_nav.active == 'tickets_new' ? ' is-active' : '' }}" aria-current="{{ deskhelper_nav.active == 'tickets_new' ? 'page' : 'false' }}">Novo ticket</a>
       </div>
     </section>
-    <span class="db-menu-divider" aria-hidden="true"></span>
-    <a href="{{ app_url('tickets/new') }}" class="db-menu-item db-menu-item-primary{{ deskhelper_nav.active == 'tickets_new' ? ' is-active' : '' }}">
-      <i class="bi bi-plus-square" aria-hidden="true"></i>
-      <span>NOVO TICKET</span>
-    </a>
-    <span class="db-menu-divider" aria-hidden="true"></span>
-    <a href="{{ app_url('guide') }}" class="db-menu-item db-menu-item-primary{{ deskhelper_nav.active == 'guide' ? ' is-active' : '' }}">
-      <i class="bi bi-journal-text" aria-hidden="true"></i>
-      <span>GUIA DO USUÁRIO</span>
-    </a>
-    <span class="db-menu-divider" aria-hidden="true"></span>
-    <a href="{{ app_url('help') }}" class="db-menu-item db-menu-item-primary{{ deskhelper_nav.active == 'faq' ? ' is-active' : '' }}">
-      <i class="bi bi-question-circle" aria-hidden="true"></i>
-      <span>FAQ</span>
-    </a>
-    {% if deskhelper_session_user.is_admin %}
+    {% if deskhelper_session_user.authenticated %}
+      {% set isDocumentationOpen = documentationPage|default('') != '' %}
       <span class="db-menu-divider" aria-hidden="true"></span>
-      <a href="{{ app_url('contato') }}" class="db-menu-item db-menu-item-primary{{ deskhelper_nav.active == 'contact' ? ' is-active' : '' }}">
-        <i class="bi bi-envelope" aria-hidden="true"></i>
-        <span>CONTATO</span>
-      </a>
+      <section class="db-menu-group-block{{ isDocumentationOpen ? ' is-open' : '' }}" data-menu-group data-group-current="{{ isDocumentationOpen ? 'true' : 'false' }}">
+        <button
+          type="button"
+          class="db-menu-group-toggle{{ isDocumentationOpen ? ' is-current' : '' }}"
+          data-menu-group-toggle
+          data-group-key="deskhelper-documentation-menu"
+          aria-expanded="{{ isDocumentationOpen ? 'true' : 'false' }}"
+          aria-controls="deskhelper-documentation-items"
+        >
+          <span class="db-menu-group"><i class="bi bi-journal-text" aria-hidden="true"></i>DOCUMENTAÇÃO</span>
+          <i class="bi bi-chevron-down" aria-hidden="true"></i>
+        </button>
+        <div id="deskhelper-documentation-items" class="db-menu-group-items" data-menu-group-items {{ isDocumentationOpen ? '' : 'hidden' }}>
+          {% for group, pages in documentation_menu() %}
+            {% if not loop.first %}<span class="db-menu-divider db-menu-divider-sub" aria-hidden="true"></span>{% endif %}
+            {% if deskhelper_session_user.is_admin %}<span class="db-menu-section-label">{{ group }}</span>{% endif %}
+            {% for slug, page in pages %}
+              <a href="{{ app_url('documentacao/' ~ slug) }}" class="db-menu-item db-menu-subitem{{ documentationPage|default('') == slug ? ' is-active' : '' }}" aria-current="{{ documentationPage|default('') == slug ? 'page' : 'false' }}">{{ page.title }}</a>
+            {% endfor %}
+          {% endfor %}
+        </div>
+      </section>
+    {% endif %}
+    {% if deskhelper_session_user.is_admin %}
       <span class="db-menu-divider" aria-hidden="true"></span>
       <section class="db-menu-group-block" data-menu-group>
         <button
@@ -111,6 +121,11 @@
           <a href="{{ app_url('admin/categories?view=list') }}" class="db-menu-item db-menu-subitem{{ deskhelper_nav.active == 'admin_categories' and deskhelper_nav.admin_view == 'list' ? ' is-active' : '' }}">Categorias de solicitação · Lista</a>
         </div>
       </section>
+      <span class="db-menu-divider" aria-hidden="true"></span>
+      <a href="{{ app_url('contato') }}" class="db-menu-item db-menu-item-primary{{ deskhelper_nav.active == 'contact' ? ' is-active' : '' }}">
+        <i class="bi bi-envelope" aria-hidden="true"></i>
+        <span>CONTATO</span>
+      </a>
     {% endif %}
 
     <span class="db-menu-divider" aria-hidden="true"></span>

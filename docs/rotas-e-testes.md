@@ -8,10 +8,10 @@
 | `auth.php` | Cadastro, login, logout e redefinição de senha do service desk |
 | `account.php` | Conta, senhas, e-mail e fotos |
 | `dashboard.php` | Indicadores e painéis por perfil |
-| `documentation.php` | Guia e FAQ autenticados |
+| `documentation.php` | Documentação por perfil, guias, FAQ e compatibilidade dos links antigos; documentação técnica restrita a administradores |
 | `tickets.php` | Chamados, comentários e fluxo de atendimento |
 | `admin-users.php` | Usuários, perfis, aprovação e rejeição |
-| `admin-categories.php` | Categorias |
+| `admin-categories.php` | Indicadores, lista, cadastro e atualização de categorias; `GET/POST /admin/categories/new` exclusivo de administradores |
 | `legacy-public.php` | Documentação herdada, contato e solicitação de cards |
 | `legacy-auth.php` | Login, logout e avatar do administrador do painel herdado |
 | `legacy-dashboard.php` | Painel de cards e aprovação de solicitações |
@@ -30,6 +30,12 @@ O controle de grupos `public/admin` do painel legado não foi importado para o s
 ## Testes
 
 A suíte PHP usa banco temporário por teste e cobre rotas, autorização, CSRF e tratamento de erros. A configuração principal do Playwright cobre o Deskhelper e a pré-visualização herdada. As resoluções são 390×844, 820×1180 e 1440×900.
+
+A documentação em `/documentacao/{topic}` usa um catálogo único com tópicos comuns, de usuário, de operador e administrativos. A seleção segue o perfil efetivo Admin → Operador → Usuário; Admin também pode consultar os guias dos demais perfis. `/guide`, `/help` e `/admin/documentacao` preservam os links existentes por redirecionamento. Os endereços antigos administrativos continuam protegidos para Admin.
+
+Os testes verificam a matriz de acesso por página, contas com múltiplos perfis, mudanças de permissão, sessões antigas, contas inativas, arquivos desconhecidos, links internos e do sumário, publicação na raiz ou em subdiretório e exemplos independentes das configurações privadas. O navegador percorre os submenus de cada perfil, confere título e item ativo e testa a expansão pelo teclado, as âncoras e a ausência de transbordamento horizontal.
+
+O sininho administrativo é coberto por `DeskhelperNotificationsTest.php`: total sem duplicidade, exclusão de tickets encerrados, atualização após mudanças de fluxo/aprovação, estado vazio, visibilidade por perfil e correspondência entre contadores e listas. O filtro `status=active` combina `open` e `in_progress`, preservando a autorização. O navegador verifica as cores, os links, a preservação de filtros ao pesquisar e mudar a quantidade por página, o fechamento com `Esc` e o retorno do foco ao sininho. Esse cenário cria dados somente no servidor visual descartável.
 
 A gestão de contas tem cenários de proteção do último administrador, rejeição de dados inválidos, falha de banco durante troca de perfil e duas alterações em processos simultâneos. Os testes do login cobrem persistência entre sessões, normalização do e-mail, expiração, sucesso, CSRF e limite por IP. A redefinição de senha cobre conta ativa, token com validade de 30 minutos, uso único, resposta neutra e limite de 3 solicitações por conta e 10 por IP a cada hora. O navegador verifica a mensagem de bloqueio e a preservação do último administrador pela interface.
 

@@ -1,0 +1,42 @@
+{% extends 'layouts/deskhelper-dashboard.twig' %}
+
+{% block title %}{{ pageTitle }} | Documentação | Deskhelper{% endblock %}
+
+{% block deskhelper_shell_title %}{{ pageTitle }}{% endblock %}
+{% block deskhelper_shell_subtitle %}{{ shellSubtitle }}{% endblock %}
+
+{% block head %}
+  <style>
+    .dh-documentation { display: grid; gap: 20px; min-width: 0; }
+    .dh-documentation-summary { padding: 18px 20px; }
+    .dh-documentation-summary h2 { margin: 0 0 12px; font-size: 1rem; }
+    .dh-documentation-summary ol { display: grid; gap: 8px 28px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); margin: 0; padding-left: 20px; }
+    .dh-documentation-summary a { color: var(--text); text-underline-offset: 3px; }
+    .dh-documentation .db-readme-card { padding: clamp(18px, 3vw, 32px); }
+    .dh-documentation .db-readme-content { font-size: .95rem; line-height: 1.75; }
+    .dh-documentation .db-readme-content h2 { margin-top: 28px; scroll-margin-top: 100px; }
+    .dh-documentation .db-readme-content > :first-child { margin-top: 0; }
+    .dh-documentation .db-readme-content pre { color: var(--text); background: color-mix(in srgb, var(--surface) 92%, var(--accent)); }
+    .dh-documentation .db-readme-content :not(pre) > code { background: color-mix(in srgb, var(--surface) 88%, var(--accent)); }
+    .dh-documentation .db-readme-content th,
+    .dh-documentation .db-readme-content td { min-width: 160px; vertical-align: top; }
+    .dh-documentation .db-readme-content th { background: color-mix(in srgb, var(--surface) 90%, var(--accent)); }
+    .dh-documentation .db-readme-content table code { white-space: nowrap; }
+  </style>
+{% endblock %}
+
+{% block deskhelper_main %}
+  <section class="dh-documentation" aria-label="Documentação do projeto">
+    <nav class="db-card dh-documentation-summary" aria-labelledby="documentation-summary-title" hx-boost="false">
+      <h2 id="documentation-summary-title">Nesta página</h2>
+      <ol>
+        {% for item in documentationSummary %}
+          <li><a href="#{{ item.id }}">{{ item.title }}</a></li>
+        {% endfor %}
+      </ol>
+    </nav>
+    <article class="db-card db-readme-card" aria-label="{{ pageTitle }}">
+      <div class="db-readme-content">{{ documentationHtml|raw }}</div>
+    </article>
+  </section>
+{% endblock %}

@@ -22,6 +22,7 @@
 
 {% block deskhelper_main %}
   {% set statusLabels = {
+    'active': 'Ativos — abertos e em andamento',
     'open': 'Aberto',
     'in_progress': 'Em andamento',
     'resolved': 'Resolvido',
@@ -80,6 +81,7 @@
       <div class="dh-result-summary">{{ tickets|length }} ticket(s) exibido(s)</div>
     </div>
   {% else %}
+    {% include 'components/deskhelper-overview-toolbar.twig' %}
     <form class="db-contact-form db-admin-filters dh-search-panel" method="get" action="{{ app_url('tickets') }}">
       <input type="hidden" name="view" value="list">
       <div class="dh-search-panel__grid dh-tickets-filter-grid">
@@ -94,7 +96,7 @@
           <span class="dh-search-panel__label">Status</span>
           <select name="status">
             <option value="">Todos</option>
-            {% for status in ['open', 'in_progress', 'resolved', 'closed', 'cancelled'] %}
+            {% for status in ['active', 'open', 'in_progress', 'resolved', 'closed', 'cancelled'] %}
               <option value="{{ status }}" {{ filters.status|default('') == status ? 'selected' : '' }}>{{ statusLabels[status]|default(status) }}</option>
             {% endfor %}
           </select>
@@ -135,7 +137,6 @@
 
     <div class="dh-list-controls">
       <div class="dh-list-controls__group db-contact-actions">
-        {% include 'components/deskhelper-overview-link.twig' %}
         <a class="db-card-link" href="{{ app_url('tickets/new') }}" hx-boost="false">Novo ticket</a>
         <a class="db-card-link db-card-link-secondary" href="{{ app_url('tickets?view=indicators') }}">Ver indicadores</a>
         <form method="get" action="{{ app_url('tickets') }}" style="display:inline;">

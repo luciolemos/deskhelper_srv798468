@@ -17,6 +17,11 @@
     .dh-backlog-filter-grid {
       grid-template-columns: minmax(0, 1.8fr) minmax(160px, 0.8fr) minmax(170px, 0.9fr) minmax(170px, 0.9fr);
     }
+    @media (max-width: 820px) {
+      .dh-backlog-filter-grid {
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
   </style>
 {% endblock %}
 
@@ -156,9 +161,9 @@
     {% endfor %}
   </div>
   {% elseif dashboardPanel == 'backlog' %}
-  <div class="dh-toolbar-inline">
-    <div class="dh-result-summary">{{ summary.recentTickets|length }} ticket(s) no backlog exibido</div>
-  </div>
+  {% include 'components/deskhelper-overview-toolbar.twig' with {
+    overviewSummary: summary.recentTickets|length ~ ' ticket(s) no backlog exibido'
+  } %}
 
   <form class="db-contact-form db-admin-filters dh-search-panel" method="get" action="{{ app_url('app') }}">
     <input type="hidden" name="panel" value="backlog">
@@ -216,7 +221,6 @@
 
   <div class="dh-list-controls">
     <div class="dh-list-controls__group db-contact-actions">
-      {% include 'components/deskhelper-overview-link.twig' %}
       <form method="get" action="{{ app_url('app') }}" style="display:inline;">
         <input type="hidden" name="panel" value="backlog">
         <input type="hidden" name="q" value="{{ filters.q|default('') }}">
@@ -254,13 +258,14 @@
           <th><a href="{{ app_url('app?' ~ (backlogQuery|merge({sort: 'assigned_to', dir: backlogSort == 'assigned_to' and backlogDirection == 'asc' ? 'desc' : 'asc', page: 1})|url_encode)) }}">Atribuído {% if backlogSort == 'assigned_to' %}<i class="bi {{ sortIcons[backlogDirection] }}"></i>{% endif %}</a></th>
           <th><a href="{{ app_url('app?' ~ (backlogQuery|merge({sort: 'created_at', dir: backlogSort == 'created_at' and backlogDirection == 'asc' ? 'desc' : 'asc', page: 1})|url_encode)) }}">Idade {% if backlogSort == 'created_at' %}<i class="bi {{ sortIcons[backlogDirection] }}"></i>{% endif %}</a></th>
           <th><a href="{{ app_url('app?' ~ (backlogQuery|merge({sort: 'updated_at', dir: backlogSort == 'updated_at' and backlogDirection == 'asc' ? 'desc' : 'asc', page: 1})|url_encode)) }}">Atualizado {% if backlogSort == 'updated_at' %}<i class="bi {{ sortIcons[backlogDirection] }}"></i>{% endif %}</a></th>
+          <th><a href="{{ app_url('app?' ~ (backlogQuery|merge({sort: 'resolved_at', dir: backlogSort == 'resolved_at' and backlogDirection == 'asc' ? 'desc' : 'asc', page: 1})|url_encode)) }}">Resolvido em {% if backlogSort == 'resolved_at' %}<i class="bi {{ sortIcons[backlogDirection] }}"></i>{% endif %}</a></th>
         </tr>
       </thead>
       <tbody>
         {% for item in backlogTickets %}
           <tr>
             <td><a href="{{ app_url('tickets/' ~ item.id) }}" hx-boost="false">#{{ item.id }}</a></td>
-            <td>{{ item.title }}</td>
+            <td><span class="dh-ticket-table__title">{{ item.title }}</span></td>
             <td>{{ item.request_sector|default('-') }}</td>
             <td>{{ statusLabels[item.status]|default(item.status) }}</td>
             <td>{{ item.category_label }}</td>
@@ -273,6 +278,7 @@
             </td>
             <td>{{ item.age_label|default('-') }}</td>
             <td>{{ item.updated_at }}</td>
+            <td>{{ item.resolved_at|default('—') ?: '—' }}</td>
           </tr>
         {% endfor %}
       </tbody>

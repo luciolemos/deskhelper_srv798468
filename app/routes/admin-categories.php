@@ -144,12 +144,77 @@ $app->get('/admin/categories', function (Request $request, Response $response) u
         'csrfToken' => $ensureCsrfToken(),
         'shellTitle' => $categoriesView === 'list' ? 'Lista' : 'Indicadores',
         'shellSubtitle' => $categoriesView === 'list'
-            ? 'Tabela completa das categorias fixas e dos parâmetros de uso.'
+            ? 'Cadastre e gerencie as categorias disponíveis para os tickets.'
             : 'Visão resumida das categorias disponíveis para abertura de tickets.',
         'shellBreadcrumbs' => [
             ['label' => 'Deskhelper', 'url' => app_url('app')],
             ['label' => 'Admin', 'url' => app_url('admin/users/pending?view=indicators')],
             ['label' => 'Categorias', 'url' => app_url('admin/categories?view=indicators')],
+        ],
+    ]);
+})->add(new DeskhelperRoleMiddleware(['admin']))->add(new DeskhelperAuthMiddleware());
+
+$app->map(['GET', 'POST'], '/admin/categories/new', function (Request $request, Response $response) use ($app, $ensureCsrfToken, $isValidCsrf, $deskhelperSetFlash) {
+    $form = ['label' => '', 'sort_order' => '99', 'active' => '1'];
+    $errors = [];
+    $status = 200;
+
+    if ($request->getMethod() === 'POST') {
+        $payload = $request->getParsedBody();
+        $data = is_array($payload) ? $payload : [];
+        foreach (array_keys($form) as $field) {
+            $value = $data[$field] ?? '';
+            $form[$field] = is_string($value) || is_int($value) ? trim((string) $value) : '';
+        }
+
+        if (!$isValidCsrf($request)) {
+            $errors['form'] = 'A sessão do formulário expirou. Recarregue a página e tente novamente.';
+            $status = 403;
+        } else {
+            if ($form['label'] === '' || mb_strlen($form['label']) > 80) {
+                $errors['label'] = 'Informe um nome de categoria com até 80 caracteres.';
+            }
+            $sortOrder = filter_var($form['sort_order'], FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
+            if ($sortOrder === false) {
+                $errors['sort_order'] = 'A ordem deve ser um número inteiro maior que zero.';
+            }
+            if (!in_array($form['active'], ['0', '1'], true)) {
+                $errors['active'] = 'Selecione se a categoria ficará ativa.';
+            }
+
+            if ($errors === []) {
+                /** @var DeskhelperTicketRepository $tickets */
+                $tickets = $app->getContainer()->get(DeskhelperTicketRepository::class);
+                try {
+                    $tickets->createCategory($form['label'], (int) $sortOrder, $form['active'] === '1');
+                    $deskhelperSetFlash('Categoria criada com sucesso.');
+
+                    return $response
+                        ->withHeader('Location', app_url('/admin/categories?view=list&q=' . rawurlencode($form['label'])))
+                        ->withStatus(303);
+                } catch (\InvalidArgumentException $error) {
+                    $errors['label'] = $error->getMessage();
+                } catch (\Throwable $error) {
+                    $app->getContainer()->get(\Psr\Log\LoggerInterface::class)->error('Category creation failed.', ['exception' => $error]);
+                    $errors['form'] = 'Não foi possível criar a categoria agora. Tente novamente mais tarde.';
+                    $status = 500;
+                }
+            }
+            if ($status === 200) {
+                $status = 422;
+            }
+        }
+    }
+
+    return $app->getContainer()->get(Twig::class)->render($response->withStatus($status), 'deskhelper-category-form.twig', [
+        'form' => $form,
+        'formErrors' => $errors,
+        'csrfToken' => $ensureCsrfToken(),
+        'shellBreadcrumbs' => [
+            ['label' => 'Deskhelper', 'url' => app_url('app')],
+            ['label' => 'Admin'],
+            ['label' => 'Categorias', 'url' => app_url('admin/categories?view=list')],
+            ['label' => 'Nova categoria'],
         ],
     ]);
 })->add(new DeskhelperRoleMiddleware(['admin']))->add(new DeskhelperAuthMiddleware());

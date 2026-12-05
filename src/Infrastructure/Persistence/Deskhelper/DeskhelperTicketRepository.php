@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Infrastructure\Persistence\Deskhelper;
 
+use App\Infrastructure\Persistence\SqliteTransaction;
 use PDO;
 
 class DeskhelperTicketRepository
@@ -139,7 +140,9 @@ class DeskhelperTicketRepository
         }
 
         $status = strtolower(trim((string) ($filters['status'] ?? '')));
-        if ($status !== '') {
+        if ($status === 'active') {
+            $where[] = "t.status IN ('open', 'in_progress')";
+        } elseif ($status !== '') {
             $where[] = 't.status = :status';
             $params['status'] = $status;
         }
@@ -292,6 +295,26 @@ class DeskhelperTicketRepository
         return $summary;
     }
 
+    /** @return array{total: int, open: int, unassigned: int, high: int} */
+    public function getAdminNotificationSummary(): array
+    {
+        // One row per ticket: overlapping alert categories must not inflate the total.
+        $row = $this->pdo->query("SELECT COUNT(*) AS total,
+                COALESCE(SUM(CASE WHEN status = 'open' THEN 1 ELSE 0 END), 0) AS open,
+                COALESCE(SUM(CASE WHEN assigned_to_user_id IS NULL THEN 1 ELSE 0 END), 0) AS unassigned,
+                COALESCE(SUM(CASE WHEN priority = 'high' THEN 1 ELSE 0 END), 0) AS high
+            FROM tickets
+            WHERE status IN ('open', 'in_progress')
+              AND (status = 'open' OR assigned_to_user_id IS NULL OR priority = 'high')")->fetch();
+
+        return [
+            'total' => (int) $row['total'],
+            'open' => (int) $row['open'],
+            'unassigned' => (int) $row['unassigned'],
+            'high' => (int) $row['high'],
+        ];
+    }
+
     public function countUnassigned(): int
     {
         return (int) ($this->pdo->query('SELECT COUNT(*) FROM tickets WHERE assigned_to_user_id IS NULL')->fetchColumn() ?: 0);
@@ -360,6 +383,60 @@ class DeskhelperTicketRepository
         return $stmt->fetchAll() ?: [];
     }
 
+
+    public function createCategory(string $label, int $sortOrder, bool $active): int
+    {
+        $label = trim($label);
+        if ($label === '' || mb_strlen($label) > 80) {
+            throw new \InvalidArgumentException('Informe um nome de categoria com até 80 caracteres.');
+        }
+        if ($sortOrder < 1) {
+            throw new \InvalidArgumentException('A ordem deve ser um número inteiro maior que zero.');
+        }
+
+        $slug = $this->categorySlug($label);
+        if ($slug === '') {
+            throw new \InvalidArgumentException('Informe um nome válido para a categoria.');
+        }
+
+        return SqliteTransaction::write($this->pdo, function () use ($label, $slug, $sortOrder, $active): int {
+            foreach ($this->getAllCategories() as $category) {
+                if ($category['slug'] === $slug || $this->categorySlug((string) $category['label']) === $slug) {
+                    throw new \InvalidArgumentException('Já existe uma categoria com esse nome ou um nome equivalente.');
+                }
+            }
+
+            $now = date('Y-m-d H:i:s');
+            $stmt = $this->pdo->prepare(
+                'INSERT INTO ticket_categories (slug, label, active, sort_order, created_at, updated_at)
+                VALUES (:slug, :label, :active, :sort_order, :created_at, :updated_at)'
+            );
+            $stmt->execute([
+                'slug' => $slug,
+                'label' => $label,
+                'active' => $active ? 1 : 0,
+                'sort_order' => $sortOrder,
+                'created_at' => $now,
+                'updated_at' => $now,
+            ]);
+
+            return (int) $this->pdo->lastInsertId();
+        });
+    }
+
+    private function categorySlug(string $label): string
+    {
+        $normalized = strtr(mb_strtolower(trim($label)), [
+            'á' => 'a', 'à' => 'a', 'â' => 'a', 'ã' => 'a', 'ä' => 'a',
+            'é' => 'e', 'è' => 'e', 'ê' => 'e', 'ë' => 'e',
+            'í' => 'i', 'ì' => 'i', 'î' => 'i', 'ï' => 'i',
+            'ó' => 'o', 'ò' => 'o', 'ô' => 'o', 'õ' => 'o', 'ö' => 'o',
+            'ú' => 'u', 'ù' => 'u', 'û' => 'u', 'ü' => 'u', 'ç' => 'c', 'ñ' => 'n',
+        ]);
+        $normalized = preg_replace('/\p{Mn}+/u', '', $normalized) ?? '';
+
+        return trim(preg_replace('/[^a-z0-9]+/', '-', $normalized) ?? '', '-');
+    }
 
     public function updateCategory(int $categoryId, string $label, int $sortOrder, bool $active): void
     {
